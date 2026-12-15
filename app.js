@@ -360,7 +360,7 @@ async function sendTelegramReceipt(chatId, amount, note, base64Img, type) {
 }
 
 // ==========================================
-// 4. HISTORIAL, RACHA, EXCEL Y RECÁLCULO
+// 4. HISTORIAL, RACHA, EXCEL TELEGRAM Y RECÁLCULO
 // ==========================================
 window.viewReceipt = (src) => {
   document.getElementById("modalFullImg").src = src;
@@ -394,19 +394,62 @@ window.requestDelete = (id) => {
   });
 };
 
-document.getElementById("exportExcelBtn").addEventListener("click", () => {
+document.getElementById("exportExcelBtn").addEventListener("click", async () => {
   if (!cachedRecords.length) return alert("Aún no hay registros para exportar.");
-  const rows = cachedRecords.map((r) => ({
-    Fecha: new Date(r.createdAt).toLocaleString("es-VE"),
-    Tipo: r.type === "earn" ? "Binance Earn (Interés)" : "Aporte Propio",
-    "Monto (USD)": Number(r.amount),
-    Nota: r.note,
-    "Tiene Capture": r.receipt ? "Sí" : "No"
-  }));
-  const ws = XLSX.utils.json_to_sheet(rows);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Meta_8000_2030");
-  XLSX.writeFile(wb, `Respaldo_Meta_Ahorro_${new Date().toISOString().slice(0, 10)}.xlsx`);
+
+  const btn = document.getElementById("exportExcelBtn");
+  const originalText = btn.innerText;
+  btn.disabled = true;
+  btn.innerText = "⏳...";
+
+  try {
+    const rows = cachedRecords.map((r) => ({
+      Fecha: new Date(r.createdAt).toLocaleString("es-VE"),
+      Tipo: r.type === "earn" ? "Binance Earn (Interés)" : "Aporte Propio",
+      "Monto (USD)": Number(r.amount),
+      Nota: r.note,
+      "Tiene Capture": r.receipt ? "Sí" : "No"
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Meta_8000_2030");
+
+    const fileName = `Respaldo_Meta_Ahorro_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const chatId = tg?.initDataUnsafe?.user?.id;
+
+    if (chatId) {
+      const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([wbout], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+
+      const formData = new FormData();
+      formData.append("chat_id", chatId);
+      formData.append("document", blob, fileName);
+      formData.append("caption", `📊 *Respaldo Excel Actualizado*\n📋 Registros: ${cachedRecords.length}`);
+      formData.append("parse_mode", "Markdown");
+
+      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        alert("✅ ¡Listo! Te envié el archivo Excel directo a tu chat con el bot.");
+      } else {
+        throw new Error(data.description || "Error enviando a Telegram");
+      }
+    } else {
+      XLSX.writeFile(wb, fileName);
+    }
+  } catch (e) {
+    alert("Error al exportar Excel: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = originalText;
+  }
 });
 
 function calculateStreak(records) {
