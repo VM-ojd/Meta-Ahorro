@@ -123,7 +123,7 @@
       </div>
 
       <div>
-        <label class="text-[11px] text-slate-400 block mb-1">Capture de Binance (Obligatorio o recomendado)</label>
+        <label class="text-[11px] text-slate-400 block mb-1">Capture de Binance</label>
         <label class="flex items-center justify-center gap-2 w-full bg-slate-900 border border-dashed border-slate-600 rounded-xl py-2.5 px-3 text-xs text-slate-300 cursor-pointer hover:border-emerald-400">
           <span>📸</span>
           <span id="fileLabel">Subir captura de pantalla de Binance</span>
@@ -158,25 +158,21 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, getDoc, setDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // =========================================================================
-    // 1. PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (De Configuración del proyecto)
-    // =========================================================================
     const firebaseConfig = {
-      apiKey: "PEGA_AQUI_TU_API_KEY",
+      apiKey: "AIzaSyAM2IRSyeNezH-eSaKKgyVN3sqb-mfZDbc",
       authDomain: "meta-ahorro-aa4ef.firebaseapp.com",
+      databaseURL: "https://meta-ahorro-aa4ef-default-rtdb.firebaseio.com",
       projectId: "meta-ahorro-aa4ef",
       storageBucket: "meta-ahorro-aa4ef.firebasestorage.app",
-      messagingSenderId: "PEGA_AQUI_TU_SENDER_ID",
-      appId: "PEGA_AQUI_TU_APP_ID"
+      messagingSenderId: "260677121875",
+      appId: "1:260677121875:web:b455b69b9ad98f235f53a6"
     };
 
-    // Token de tu bot @MTAhorro_bot para enviarte copia del capture directo a tu Telegram
     const BOT_TOKEN = "9048948745:AAGlEEeb_GKbu3Gi02jpDCknvFf6_gRlRTw";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Parámetros de la Meta
     const GOAL_AMOUNT = 8000;
     const START_DATE = new Date("2026-12-15T00:00:00");
     const TARGET_DATE = new Date("2030-01-01T00:00:00");
@@ -186,12 +182,11 @@
 
     let savedPin = null;
     let currentPinInput = "";
-    let pinMode = "unlock"; // 'create' | 'unlock' | 'confirm_save' | 'confirm_delete'
+    let pinMode = "unlock";
     let pendingDeleteId = null;
     let selectedCompressedBase64 = "";
     let currentDailyQuota = 7.19;
 
-    // Inicializar PIN y Datos
     async function init() {
       try {
         const configRef = doc(db, "settings", "security");
@@ -205,11 +200,10 @@
         await loadData();
       } catch (err) {
         console.error(err);
-        alert("Falta configurar las claves de Firebase en el código o activar Firestore.");
+        alert("Verifica que Cloud Firestore esté creado en modo de prueba en Firebase.");
       }
     }
 
-    // Lógica del Teclado PIN
     window.openPinModal = (mode, title, subtitle) => {
       pinMode = mode;
       currentPinInput = "";
@@ -273,7 +267,6 @@
       }
     }
 
-    // Comprimir imagen del capture de Binance para guardar ligero en Firestore
     window.handleImageSelect = (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -328,7 +321,6 @@
           createdAt: now.toISOString()
         });
 
-        // Enviar comprobante directo al chat de Telegram si está abierto ahí
         const chatId = tg?.initDataUnsafe?.user?.id;
         if (chatId) {
           sendTelegramReceipt(chatId, amount, note, selectedCompressedBase64);
@@ -392,7 +384,6 @@
       document.getElementById("imgModal").classList.add("flex");
     };
 
-    // Cargar historial y recalcular cuotas en tiempo real
     async function loadData() {
       const q = query(collection(db, "deposits"), orderBy("createdAt", "desc"));
       const snapshot = await getDocs(q);
@@ -429,7 +420,6 @@
         listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Aún no hay aportes registrados. ¡Empieza hoy!</p>`;
       }
 
-      // Cálculo de días y recálculo automático
       const now = new Date();
       const msPerDay = 1000 * 60 * 60 * 24;
       const totalDays = Math.max(1, Math.ceil((TARGET_DATE - START_DATE) / msPerDay));
@@ -442,7 +432,6 @@
       const monthlyQuota = currentDailyQuota * 30;
       const pct = Math.min(100, (totalSaved / GOAL_AMOUNT) * 100);
 
-      // Comparación contra plan ideal sin atrasos
       const baseDaily = GOAL_AMOUNT / totalDays;
       const expectedByNow = baseDaily * daysElapsed;
       const diff = totalSaved - expectedByNow;
