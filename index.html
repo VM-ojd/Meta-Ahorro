@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Meta $8,000 - Enero 2030</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f172a);
+      --card: var(--tg-theme-secondary-bg-color, #1e293b);
+      --card-light: #334155;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --text: var(--tg-theme-text-color, #f8fafc);
+      --muted: var(--tg-theme-hint-color, #94a3b8);
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      padding-bottom: 36px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    header p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .sync-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--primary);
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .balance-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .balance-amount {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .balance-goal {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 11px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .stats-mini {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .stats-mini span strong {
+      color: var(--text);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pace-box {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .pace-box .val {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .pace-box .lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quick-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    .btn-quick {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="number"] {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      width: 100%;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--primary);
+    }
+    .btn-add {
+      background: var(--primary);
+      color: #06281e;
+      padding: 10px 16px;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+    .history-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+    .history-item .info {
+      display: flex;
+      flex-direction: column;
+    }
+    .history-item .date {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .history-item .amt {
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .btn-del {
+      background: transparent;
+      color: var(--danger);
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+    .slider-group {
+      margin-top: 8px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+    .sim-result {
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      font-size: 0.83rem;
+      text-align: center;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Meta $8,000 • Enero 2030</h1>
+    <p id="daysLeftText">Calculando días restantes...</p>
+    <div class="sync-badge" id="syncStatus">Guardado local activo</div>
+  </header>
+
+  <div class="card">
+    <div class="balance-row">
+      <div class="balance-amount" id="totalSaved">$0.00</div>
+      <div class="balance-goal">de $8,000.00</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+    <div class="stats-mini">
+      <span>Progreso: <strong id="percentText">0.0%</strong></span>
+      <span>Faltan: <strong id="remainingText">$8,000.00</strong></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Cuota necesaria hoy para llegar a tiempo</div>
+    <div class="grid-3">
+      <div class="pace-box">
+        <div class="val" id="dailyNeed">$7.19</div>
+        <div class="lbl">Diario</div>
+      </div>
+      <div class="pace-box">
+        <div class="val" id="weeklyNeed">$50.31</div>
+        <div class="lbl">Semanal</div>
+      </div>
+      <div class="pace-box">
+        <div class="val" id="monthlyNeed">$219.18</div>
+        <div class="lbl">Mensual</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Registrar ahorro</div>
+    <div class="quick-btns">
+      <button class="btn-quick" onclick="addDeposit(7.50, 'Aporte diario')">+$7.50</button>
+      <button class="btn-quick" onclick="addDeposit(50.50, 'Aporte semanal')">+$50.50</button>
+      <button class="btn-quick" onclick="addDeposit(220, 'Aporte mensual')">+$220.00</button>
+    </div>
+    <div class="input-row">
+      <input type="number" id="customAmount" placeholder="Otro monto ($)" step="0.01" min="0.01" />
+      <button class="btn-add" onclick="handleCustomAdd()">Sumar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Simulador rápido de ritmo</div>
+    <div class="slider-group">
+      <div class="slider-header">
+        <span>Si guardo diario:</span>
+        <strong id="simDailyLabel">$7.50 / día</strong>
+      </div>
+      <input type="range" id="simDailySlider" min="1" max="30" step="0.5" value="7.5" oninput="updateSimulator()" />
+    </div>
+    <div class="sim-result" id="simOutput">
+      Llegarás a enero 2030 con $8,347.50
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>Historial de aportes</span>
+      <span style="font-size:0.75rem; color:var(--muted);" id="countLabel">0 registros</span>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="empty-msg">Aún no hay registros. ¡Empieza hoy!</div>
+    </div>
+  </div>
+
+  <script>
+    const GOAL = 8000;
+    const TARGET_DATE = new Date('2030-01-01T00:00:00');
+    const STORAGE_KEY = 'meta_8000_enero_2030_tg';
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    let deposits = [];
+
+    function loadData() {
+      if (tg && tg.CloudStorage) {
+        tg.CloudStorage.getItem(STORAGE_KEY, (err, value) => {
+          if (!err && value) {
+            try {
+              deposits = JSON.parse(value);
+              localStorage.setItem(STORAGE_KEY, value);
+              document.getElementById('syncStatus').textContent = '☁️ Sincronizado con Telegram Cloud';
+              render();
+              return;
+            } catch (e) {}
+          }
+          deposits = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          document.getElementById('syncStatus').textContent = '☁️ Telegram Cloud listo';
+          render();
+        });
+      } else {
+        deposits = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        render();
+      }
+    }
+
+    function saveState() {
+      const serialized = JSON.stringify(deposits);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      if (tg && tg.CloudStorage) {
+        tg.CloudStorage.setItem(STORAGE_KEY, serialized, (err) => {
+          if (!err) {
+            document.getElementById('syncStatus').textContent = '☁️ Guardado en Telegram Cloud';
+          }
+        });
+      }
+    }
+
+    function triggerHaptic(type = 'light') {
+      if (tg && tg.HapticFeedback) {
+        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+        else tg.HapticFeedback.impactOccurred(type);
+      }
+    }
+
+    function getDaysRemaining() {
+      const now = new Date();
+      const diffMs = TARGET_DATE - now;
+      return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+    }
+
+    function formatMoney(num) {
+      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function addDeposit(amount, note = 'Aporte guardado') {
+      if (!amount || isNaN(amount) || amount <= 0) return;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+      deposits.unshift({
+        id: Date.now(),
+        amount: parseFloat(amount),
+        note,
+        date: dateStr
+      });
+      triggerHaptic('success');
+      saveState();
+      render();
+    }
+
+    function handleCustomAdd() {
+      const input = document.getElementById('customAmount');
+      const val = parseFloat(input.value);
+      if (val > 0) {
+        addDeposit(val, 'Aporte manual');
+        input.value = '';
+      }
+    }
+
+    function deleteDeposit(id) {
+      deposits = deposits.filter(d => d.id !== id);
+      triggerHaptic('medium');
+      saveState();
+      render();
+    }
+
+    function updateSimulator() {
+      const daily = parseFloat(document.getElementById('simDailySlider').value);
+      document.getElementById('simDailyLabel').textContent = formatMoney(daily) + ' / día';
+      const totalSaved = deposits.reduce((acc, item) => acc + item.amount, 0);
+      const days = getDaysRemaining();
+      const projected = totalSaved + (daily * days);
+      const diff = projected - GOAL;
+      const status = diff >= 0
+        ? `(+${formatMoney(diff)} extra)`
+        : `(te faltarían ${formatMoney(Math.abs(diff))})`;
+      document.getElementById('simOutput').textContent =
+        `Llegarás a enero 2030 con ${formatMoney(projected)} ${status}`;
+    }
+
+    function render() {
+      const totalSaved = deposits.reduce((acc, item) => acc + item.amount, 0);
+      const remaining = Math.max(0, GOAL - totalSaved);
+      const pct = Math.min(100, (totalSaved / GOAL) * 100);
+      const days = getDaysRemaining();
+      const weeks = Math.max(1, days / 7);
+      const months = Math.max(1, days / 30.4375);
+
+      document.getElementById('daysLeftText').textContent = `Faltan ${days.toLocaleString('en-US')} días para el 1 de enero de 2030`;
+      document.getElementById('totalSaved').textContent = formatMoney(totalSaved);
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('percentText').textContent = pct.toFixed(1) + '%';
+      document.getElementById('remainingText').textContent = formatMoney(remaining);
+
+      document.getElementById('dailyNeed').textContent = formatMoney(remaining / days);
+      document.getElementById('weeklyNeed').textContent = formatMoney(remaining / weeks);
+      document.getElementById('monthlyNeed').textContent = formatMoney(remaining / months);
+
+      document.getElementById('countLabel').textContent = `${deposits.length} registro${deposits.length === 1 ? '' : 's'}`;
+
+      const listEl = document.getElementById('historyList');
+      if (deposits.length === 0) {
+        listEl.innerHTML = '<div class="empty-msg">Aún no hay registros. ¡Empieza hoy!</div>';
+      } else {
+        listEl.innerHTML = deposits.map(d => `
+          <div class="history-item">
+            <div class="info">
+              <span>${d.note}</span>
+              <span class="date">${d.date}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="amt">+${formatMoney(d.amount)}</span>
+              <button class="btn-del" onclick="deleteDeposit(${d.id})" title="Eliminar">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      updateSimulator();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
