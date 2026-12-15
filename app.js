@@ -118,17 +118,78 @@ document.getElementById("resetPinBtn").addEventListener("click", () => {
 });
 
 // ==========================================
-// 2. CALCULADORA RÁPIDA BS -> USDT
+// 2. CALCULADORA RÁPIDA BS -> USDT (AUTOMÁTICA)
 // ==========================================
-const savedRate = localStorage.getItem("meta_ahorro_last_rate");
-if (savedRate) document.getElementById("rateInput").value = savedRate;
+let liveRates = {
+  paralelo: parseFloat(localStorage.getItem("meta_ahorro_rate_paralelo")) || 0,
+  oficial: parseFloat(localStorage.getItem("meta_ahorro_rate_oficial")) || 0
+};
+
+async function fetchLiveRates() {
+  const statusEl = document.getElementById("rateStatusText");
+  if (statusEl) statusEl.innerText = "Actualizando tasa...";
+  try {
+    const res = await fetch("https://ve.dolarapi.com/v1/dolares");
+    const data = await res.json();
+    const paraleloObj = data.find((d) => d.fuente === "paralelo");
+    const oficialObj = data.find((d) => d.fuente === "oficial");
+
+    if (paraleloObj?.promedio) {
+      liveRates.paralelo = Number(paraleloObj.promedio);
+      localStorage.setItem("meta_ahorro_rate_paralelo", liveRates.paralelo);
+    }
+    if (oficialObj?.promedio) {
+      liveRates.oficial = Number(oficialObj.promedio);
+      localStorage.setItem("meta_ahorro_rate_oficial", liveRates.oficial);
+    }
+
+    const rateInput = document.getElementById("rateInput");
+    if (!rateInput.value || rateInput.dataset.auto === "true") {
+      rateInput.value = (liveRates.paralelo || liveRates.oficial).toFixed(2);
+      rateInput.dataset.auto = "true";
+    }
+
+    if (statusEl) {
+      statusEl.innerText = `Auto: Paralelo ${liveRates.paralelo.toFixed(2)} Bs • BCV ${liveRates.oficial.toFixed(2)} Bs`;
+    }
+    updateCalc();
+  } catch (e) {
+    const fallback = localStorage.getItem("meta_ahorro_last_rate") || "";
+    if (fallback) document.getElementById("rateInput").value = fallback;
+    if (statusEl) statusEl.innerText = "Sin red (usando última tasa guardada)";
+    updateCalc();
+  }
+}
 
 document.getElementById("toggleCalcBtn").addEventListener("click", () => {
   const box = document.getElementById("p2pCalcBox");
   const arrow = document.getElementById("calcArrow");
   box.classList.toggle("hidden");
   arrow.innerText = box.classList.contains("hidden") ? "▼" : "▲";
+  if (!box.classList.contains("hidden") && !liveRates.paralelo) {
+    fetchLiveRates();
+  }
 });
+
+document.getElementById("useParaleloBtn")?.addEventListener("click", () => {
+  if (liveRates.paralelo > 0) {
+    const rateInput = document.getElementById("rateInput");
+    rateInput.value = liveRates.paralelo.toFixed(2);
+    rateInput.dataset.auto = "true";
+    updateCalc();
+  }
+});
+
+document.getElementById("useBcvBtn")?.addEventListener("click", () => {
+  if (liveRates.oficial > 0) {
+    const rateInput = document.getElementById("rateInput");
+    rateInput.value = liveRates.oficial.toFixed(2);
+    rateInput.dataset.auto = "true";
+    updateCalc();
+  }
+});
+
+document.getElementById("refreshRateBtn")?.addEventListener("click", fetchLiveRates);
 
 function updateCalc() {
   const bs = parseFloat(document.getElementById("bsInput").value) || 0;
@@ -140,7 +201,11 @@ function updateCalc() {
 }
 
 document.getElementById("bsInput").addEventListener("input", updateCalc);
-document.getElementById("rateInput").addEventListener("input", updateCalc);
+document.getElementById("rateInput").addEventListener("input", (e) => {
+  e.target.dataset.auto = "false";
+  updateCalc();
+});
+
 document.getElementById("applyCalcBtn").addEventListener("click", () => {
   const usdt = updateCalc();
   if (usdt > 0) {
@@ -152,6 +217,8 @@ document.getElementById("applyCalcBtn").addEventListener("click", () => {
     }
   }
 });
+
+fetchLiveRates();
 
 // ==========================================
 // 3. FORMULARIO, CAPTURES Y CRUD FIRESTORE
