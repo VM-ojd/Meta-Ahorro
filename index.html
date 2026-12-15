@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Meta Ahorro $8,000 • Pro</title>
+  <title>Meta Ahorro $8,000</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body class="min-h-screen pb-10">
 
@@ -53,7 +54,7 @@
         <p class="text-xs text-slate-400">1 Ene 2030 • <span id="daysLeftText">1113</span> días • 🔥 <span id="streakCount" class="text-amber-400 font-bold">0</span>d racha</p>
       </div>
       <div class="flex gap-1.5">
-        <button type="button" id="exportExcelBtn" title="Descargar Excel" class="text-[11px] bg-emerald-500/20 px-2.5 py-1.5 rounded-full text-emerald-300 border border-emerald-500/40 font-semibold">📊 Excel</button>
+        <button type="button" id="exportExcelBtn" class="text-[11px] bg-emerald-500/20 px-2.5 py-1.5 rounded-full text-emerald-300 border border-emerald-500/40 font-semibold">📊 Excel</button>
         <button type="button" id="resetPinBtn" class="text-[11px] bg-slate-800 px-2.5 py-1.5 rounded-full text-amber-300 border border-slate-700">PIN</button>
         <button type="button" id="lockBtn" class="text-[11px] bg-slate-800 px-2.5 py-1.5 rounded-full text-slate-300 border border-slate-700">🔒</button>
       </div>
@@ -115,14 +116,22 @@
         <span id="calcArrow">▼</span>
       </button>
       <div id="p2pCalcBox" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span id="rateStatusText">Cargando tasa...</span>
+          <div class="flex gap-1">
+            <button type="button" id="useParaleloBtn" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-0.5 rounded">USDT</button>
+            <button type="button" id="useBcvBtn" class="bg-slate-800 hover:bg-slate-700 text-sky-300 px-2 py-0.5 rounded">BCV</button>
+            <button type="button" id="refreshRateBtn" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 px-1.5 py-0.5 rounded">↻</button>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[10px] text-slate-400 block mb-1">Monto en Bs.</label>
-            <input id="bsInput" type="number" step="0.01" placeholder="Ej: 450" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
+            <input id="bsInput" type="number" step="0.01" placeholder="Ej: 5000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
           </div>
           <div>
             <label class="text-[10px] text-slate-400 block mb-1">Tasa P2P (Bs/$)</label>
-            <input id="rateInput" type="number" step="0.01" placeholder="Ej: 62.50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
+            <input id="rateInput" type="number" step="0.01" placeholder="Ej: 1065.46" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-emerald-300 font-bold" />
           </div>
         </div>
         <div class="flex items-center justify-between bg-slate-900/80 px-3 py-2 rounded-lg">
@@ -192,7 +201,6 @@
     <p class="text-xs text-slate-400 mt-3">Toca en cualquier parte para cerrar</p>
   </div>
 
-  <!-- ARCHIVO DE LÓGICA PRINCIPAL -->
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=5"></script>
 </body>
 </html>
