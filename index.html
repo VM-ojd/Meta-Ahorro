@@ -3,474 +3,478 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Meta $8,000 - Enero 2030</title>
+  <title>Meta Ahorro $8,000 • Enero 2030</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: var(--tg-theme-bg-color, #0f172a);
-      --card: var(--tg-theme-secondary-bg-color, #1e293b);
-      --card-light: #334155;
-      --primary: #10b981;
-      --primary-dark: #059669;
-      --accent: #38bdf8;
-      --danger: #ef4444;
-      --text: var(--tg-theme-text-color, #f8fafc);
-      --muted: var(--tg-theme-hint-color, #94a3b8);
-      --border: rgba(148, 163, 184, 0.2);
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding: 14px;
-      padding-bottom: 36px;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-    header {
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    header h1 {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-    header p {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .sync-badge {
-      display: inline-block;
-      font-size: 0.7rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--primary);
-      margin-top: 4px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-    .balance-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
-    }
-    .balance-amount {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .balance-goal {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-    .progress-bar-bg {
-      width: 100%;
-      height: 11px;
-      background: rgba(0, 0, 0, 0.25);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary-dark), var(--primary));
-      width: 0%;
-      transition: width 0.35s ease;
-    }
-    .stats-mini {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .stats-mini span strong {
-      color: var(--text);
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .pace-box {
-      background: rgba(0, 0, 0, 0.2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
-    }
-    .pace-box .val {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .pace-box .lbl {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .section-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 10px;
-      color: var(--text);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .quick-btns {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    button:active {
-      transform: scale(0.97);
-    }
-    .btn-quick {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
-    input[type="number"] {
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 1rem;
-      width: 100%;
-      outline: none;
-    }
-    input:focus {
-      border-color: var(--primary);
-    }
-    .btn-add {
-      background: var(--primary);
-      color: #06281e;
-      padding: 10px 16px;
-      white-space: nowrap;
-      font-weight: 700;
-    }
-    .history-list {
-      max-height: 220px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(0, 0, 0, 0.2);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-    }
-    .history-item .info {
-      display: flex;
-      flex-direction: column;
-    }
-    .history-item .date {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-    .history-item .amt {
-      font-weight: 700;
-      color: var(--primary);
-    }
-    .btn-del {
-      background: transparent;
-      color: var(--danger);
-      padding: 4px 8px;
-      font-size: 0.85rem;
-    }
-    .slider-group {
-      margin-top: 8px;
-    }
-    .slider-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-    }
-    .sim-result {
-      margin-top: 10px;
-      padding: 10px;
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 10px;
-      font-size: 0.83rem;
-      text-align: center;
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .empty-msg {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      padding: 12px 0;
-    }
+    body { background-color: #0b1120; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .card { background: #131c31; border: 1px solid #1e293b; border-radius: 18px; }
+    .pin-btn { background: #1e293b; border-radius: 50%; width: 64px; height: 64px; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .pin-btn:active { background: #10b981; color: #0b1120; transform: scale(0.95); }
   </style>
 </head>
-<body>
-  <header>
-    <h1>Meta $8,000 • Enero 2030</h1>
-    <p id="daysLeftText">Calculando días restantes...</p>
-    <div class="sync-badge" id="syncStatus">Guardado local activo</div>
-  </header>
+<body class="min-h-screen pb-10">
 
-  <div class="card">
-    <div class="balance-row">
-      <div class="balance-amount" id="totalSaved">$0.00</div>
-      <div class="balance-goal">de $8,000.00</div>
+  <!-- PANTALLA DE BLOQUEO CON PIN -->
+  <div id="pinModal" class="fixed inset-0 z-50 bg-[#0b1120] flex flex-col items-center justify-center p-6">
+    <div class="text-center mb-6">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3 text-2xl">🔒</div>
+      <h2 id="pinTitle" class="text-xl font-bold">Ingresa tu PIN</h2>
+      <p id="pinSubtitle" class="text-xs text-slate-400 mt-1">Protección de seguridad de 4 dígitos</p>
     </div>
-    <div class="progress-bar-bg">
-      <div class="progress-bar-fill" id="progressBar"></div>
+    <div class="flex gap-3 mb-8" id="pinDots">
+      <span class="w-4 h-4 rounded-full bg-slate-700"></span>
+      <span class="w-4 h-4 rounded-full bg-slate-700"></span>
+      <span class="w-4 h-4 rounded-full bg-slate-700"></span>
+      <span class="w-4 h-4 rounded-full bg-slate-700"></span>
     </div>
-    <div class="stats-mini">
-      <span>Progreso: <strong id="percentText">0.0%</strong></span>
-      <span>Faltan: <strong id="remainingText">$8,000.00</strong></span>
+    <div class="grid grid-cols-3 gap-4 max-w-[240px]">
+      <button class="pin-btn" onclick="pressPin('1')">1</button>
+      <button class="pin-btn" onclick="pressPin('2')">2</button>
+      <button class="pin-btn" onclick="pressPin('3')">3</button>
+      <button class="pin-btn" onclick="pressPin('4')">4</button>
+      <button class="pin-btn" onclick="pressPin('5')">5</button>
+      <button class="pin-btn" onclick="pressPin('6')">6</button>
+      <button class="pin-btn" onclick="pressPin('7')">7</button>
+      <button class="pin-btn" onclick="pressPin('8')">8</button>
+      <button class="pin-btn" onclick="pressPin('9')">9</button>
+      <button id="pinCancelBtn" class="pin-btn text-sm text-slate-400 hidden" onclick="cancelPinAction()">✕</button>
+      <div id="pinSpacer"></div>
+      <button class="pin-btn" onclick="pressPin('0')">0</button>
+      <button class="pin-btn text-base text-rose-400" onclick="delPin()">⌫</button>
     </div>
   </div>
 
-  <div class="card">
-    <div class="section-title">Cuota necesaria hoy para llegar a tiempo</div>
-    <div class="grid-3">
-      <div class="pace-box">
-        <div class="val" id="dailyNeed">$7.19</div>
-        <div class="lbl">Diario</div>
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="max-w-md mx-auto p-4 space-y-4">
+    
+    <!-- Encabezado -->
+    <div class="flex items-center justify-between pt-1">
+      <div>
+        <h1 class="text-lg font-extrabold text-emerald-400 tracking-tight">META AHORRO $8,000</h1>
+        <p class="text-xs text-slate-400">Objetivo: 1 de Enero de 2030 • <span id="daysLeftText">...</span> días</p>
       </div>
-      <div class="pace-box">
-        <div class="val" id="weeklyNeed">$50.31</div>
-        <div class="lbl">Semanal</div>
+      <button onclick="lockApp()" class="text-xs bg-slate-800 px-3 py-1.5 rounded-full text-slate-300 border border-slate-700">🔒 Bloquear</button>
+    </div>
+
+    <!-- Tarjeta Principal de Saldo y Progreso -->
+    <div class="card p-5 relative overflow-hidden">
+      <div class="flex justify-between items-end mb-2">
+        <div>
+          <span class="text-xs text-slate-400 uppercase tracking-wider">Total Ahorrado</span>
+          <div class="text-3xl font-black text-white mt-0.5">$<span id="totalSaved">0.00</span></div>
+        </div>
+        <div class="text-right">
+          <span class="text-xs text-slate-400">Faltan</span>
+          <div class="text-base font-bold text-amber-400">$<span id="remainingAmount">8,000.00</span></div>
+        </div>
       </div>
-      <div class="pace-box">
-        <div class="val" id="monthlyNeed">$219.18</div>
-        <div class="lbl">Mensual</div>
+
+      <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-3">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+        <span id="progressPct">0.00% completado</span>
+        <span>Meta: $8,000.00</span>
       </div>
     </div>
-  </div>
 
-  <div class="card">
-    <div class="section-title">Registrar ahorro</div>
-    <div class="quick-btns">
-      <button class="btn-quick" onclick="addDeposit(7.50, 'Aporte diario')">+$7.50</button>
-      <button class="btn-quick" onclick="addDeposit(50.50, 'Aporte semanal')">+$50.50</button>
-      <button class="btn-quick" onclick="addDeposit(220, 'Aporte mensual')">+$220.00</button>
-    </div>
-    <div class="input-row">
-      <input type="number" id="customAmount" placeholder="Otro monto ($)" step="0.01" min="0.01" />
-      <button class="btn-add" onclick="handleCustomAdd()">Sumar</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="section-title">Simulador rápido de ritmo</div>
-    <div class="slider-group">
-      <div class="slider-header">
-        <span>Si guardo diario:</span>
-        <strong id="simDailyLabel">$7.50 / día</strong>
+    <!-- Cuotas Recalculadas Dinámicamente -->
+    <div class="grid grid-cols-3 gap-2.5">
+      <div class="card p-3 text-center">
+        <div class="text-[11px] text-slate-400">Cuota Hoy</div>
+        <div class="text-base font-extrabold text-emerald-400 mt-0.5">$<span id="dailyQuota">7.19</span></div>
+        <div class="text-[10px] text-slate-500">Recalculada</div>
       </div>
-      <input type="range" id="simDailySlider" min="1" max="30" step="0.5" value="7.5" oninput="updateSimulator()" />
+      <div class="card p-3 text-center">
+        <div class="text-[11px] text-slate-400">Semanal</div>
+        <div class="text-base font-extrabold text-sky-400 mt-0.5">$<span id="weeklyQuota">50.31</span></div>
+        <div class="text-[10px] text-slate-500">7 días</div>
+      </div>
+      <div class="card p-3 text-center">
+        <div class="text-[11px] text-slate-400">Mensual</div>
+        <div class="text-base font-extrabold text-purple-400 mt-0.5">$<span id="monthlyQuota">219.18</span></div>
+        <div class="text-[10px] text-slate-500">30 días</div>
+      </div>
     </div>
-    <div class="sim-result" id="simOutput">
-      Llegarás a enero 2030 con $8,347.50
+
+    <!-- Estado respecto al plan ideal -->
+    <div id="statusBanner" class="card p-3.5 text-xs flex items-center justify-between border-l-4 border-emerald-500">
+      <span id="statusText" class="text-slate-300">Cargando estado de ahorro...</span>
+      <span id="statusDiff" class="font-bold text-emerald-400">$0.00</span>
     </div>
+
+    <!-- Formulario para Registrar Aporte + Capture Binance -->
+    <div class="card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Registrar Aporte (USDT / USD)</h3>
+        <button onclick="fillSuggestedQuota()" class="text-[11px] text-emerald-400 underline">Usar cuota hoy</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Monto ($)</label>
+          <input id="amountInput" type="number" step="0.01" placeholder="Ej: 7.19" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">Nota / Ref Binance</label>
+          <input id="noteInput" type="text" placeholder="Ej: P2P Binance" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] text-slate-400 block mb-1">Capture de Binance (Obligatorio o recomendado)</label>
+        <label class="flex items-center justify-center gap-2 w-full bg-slate-900 border border-dashed border-slate-600 rounded-xl py-2.5 px-3 text-xs text-slate-300 cursor-pointer hover:border-emerald-400">
+          <span>📸</span>
+          <span id="fileLabel">Subir captura de pantalla de Binance</span>
+          <input id="receiptInput" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event)" />
+        </label>
+        <img id="previewImg" class="hidden mt-2 max-h-32 rounded-lg mx-auto border border-slate-700" />
+      </div>
+
+      <button id="saveBtn" onclick="requestSaveDeposit()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm transition">
+        Guardar Aporte con PIN
+      </button>
+    </div>
+
+    <!-- Historial de Movimientos -->
+    <div class="card p-4">
+      <h3 class="text-sm font-bold text-white mb-3">Historial y Comprobantes</h3>
+      <div id="historyList" class="space-y-2.5 max-h-80 overflow-y-auto">
+        <p class="text-xs text-slate-500 text-center py-4">Conectando con Firebase...</p>
+      </div>
+    </div>
+
   </div>
 
-  <div class="card">
-    <div class="section-title">
-      <span>Historial de aportes</span>
-      <span style="font-size:0.75rem; color:var(--muted);" id="countLabel">0 registros</span>
-    </div>
-    <div class="history-list" id="historyList">
-      <div class="empty-msg">Aún no hay registros. ¡Empieza hoy!</div>
-    </div>
+  <!-- MODAL VISOR DE CAPTURE -->
+  <div id="imgModal" class="fixed inset-0 z-40 bg-black/90 hidden flex-col items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <img id="modalFullImg" class="max-h-[80vh] rounded-xl border border-slate-700" />
+    <p class="text-xs text-slate-400 mt-3">Toca en cualquier parte para cerrar</p>
   </div>
 
-  <script>
-    const GOAL = 8000;
-    const TARGET_DATE = new Date('2030-01-01T00:00:00');
-    const STORAGE_KEY = 'meta_8000_enero_2030_tg';
+  <!-- FIREBASE SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, getDoc, setDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    // =========================================================================
+    // 1. PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (De Configuración del proyecto)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "PEGA_AQUI_TU_API_KEY",
+      authDomain: "meta-ahorro-aa4ef.firebaseapp.com",
+      projectId: "meta-ahorro-aa4ef",
+      storageBucket: "meta-ahorro-aa4ef.firebasestorage.app",
+      messagingSenderId: "PEGA_AQUI_TU_SENDER_ID",
+      appId: "PEGA_AQUI_TU_APP_ID"
+    };
+
+    // Token de tu bot @MTAhorro_bot para enviarte copia del capture directo a tu Telegram
+    const BOT_TOKEN = "9048948745:AAGlEEeb_GKbu3Gi02jpDCknvFf6_gRlRTw";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Parámetros de la Meta
+    const GOAL_AMOUNT = 8000;
+    const START_DATE = new Date("2026-12-15T00:00:00");
+    const TARGET_DATE = new Date("2030-01-01T00:00:00");
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    let savedPin = null;
+    let currentPinInput = "";
+    let pinMode = "unlock"; // 'create' | 'unlock' | 'confirm_save' | 'confirm_delete'
+    let pendingDeleteId = null;
+    let selectedCompressedBase64 = "";
+    let currentDailyQuota = 7.19;
+
+    // Inicializar PIN y Datos
+    async function init() {
+      try {
+        const configRef = doc(db, "settings", "security");
+        const configSnap = await getDoc(configRef);
+        if (configSnap.exists() && configSnap.data().pin) {
+          savedPin = configSnap.data().pin;
+          openPinModal("unlock", "Ingresa tu PIN", "Desbloquea tu control de ahorro");
+        } else {
+          openPinModal("create", "Crea tu PIN de 4 dígitos", "Se pedirá al entrar y al registrar movimientos");
+        }
+        await loadData();
+      } catch (err) {
+        console.error(err);
+        alert("Falta configurar las claves de Firebase en el código o activar Firestore.");
+      }
     }
 
-    let deposits = [];
-
-    function loadData() {
-      if (tg && tg.CloudStorage) {
-        tg.CloudStorage.getItem(STORAGE_KEY, (err, value) => {
-          if (!err && value) {
-            try {
-              deposits = JSON.parse(value);
-              localStorage.setItem(STORAGE_KEY, value);
-              document.getElementById('syncStatus').textContent = '☁️ Sincronizado con Telegram Cloud';
-              render();
-              return;
-            } catch (e) {}
-          }
-          deposits = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-          document.getElementById('syncStatus').textContent = '☁️ Telegram Cloud listo';
-          render();
-        });
+    // Lógica del Teclado PIN
+    window.openPinModal = (mode, title, subtitle) => {
+      pinMode = mode;
+      currentPinInput = "";
+      document.getElementById("pinTitle").innerText = title;
+      document.getElementById("pinSubtitle").innerText = subtitle;
+      const cancelBtn = document.getElementById("pinCancelBtn");
+      const spacer = document.getElementById("pinSpacer");
+      if (mode === "confirm_save" || mode === "confirm_delete") {
+        cancelBtn.classList.remove("hidden");
+        spacer.classList.add("hidden");
       } else {
-        deposits = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        render();
+        cancelBtn.classList.add("hidden");
+        spacer.classList.remove("hidden");
+      }
+      updatePinDots();
+      document.getElementById("pinModal").classList.remove("hidden");
+    };
+
+    window.cancelPinAction = () => {
+      currentPinInput = "";
+      document.getElementById("pinModal").classList.add("hidden");
+    };
+
+    window.lockApp = () => {
+      openPinModal("unlock", "App Bloqueada", "Ingresa tu PIN de 4 dígitos");
+    };
+
+    window.pressPin = async (num) => {
+      if (currentPinInput.length >= 4) return;
+      currentPinInput += num;
+      updatePinDots();
+
+      if (currentPinInput.length === 4) {
+        if (pinMode === "create") {
+          savedPin = currentPinInput;
+          await setDoc(doc(db, "settings", "security"), { pin: savedPin });
+          document.getElementById("pinModal").classList.add("hidden");
+        } else if (currentPinInput === savedPin) {
+          document.getElementById("pinModal").classList.add("hidden");
+          if (pinMode === "confirm_save") await executeSaveDeposit();
+          if (pinMode === "confirm_delete") await executeDeleteDeposit();
+        } else {
+          alert("PIN incorrecto");
+          currentPinInput = "";
+          updatePinDots();
+        }
+      }
+    };
+
+    window.delPin = () => {
+      currentPinInput = currentPinInput.slice(0, -1);
+      updatePinDots();
+    };
+
+    function updatePinDots() {
+      const dots = document.getElementById("pinDots").children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].className = i < currentPinInput.length
+          ? "w-4 h-4 rounded-full bg-emerald-400 scale-110 transition"
+          : "w-4 h-4 rounded-full bg-slate-700 transition";
       }
     }
 
-    function saveState() {
-      const serialized = JSON.stringify(deposits);
-      localStorage.setItem(STORAGE_KEY, serialized);
-      if (tg && tg.CloudStorage) {
-        tg.CloudStorage.setItem(STORAGE_KEY, serialized, (err) => {
-          if (!err) {
-            document.getElementById('syncStatus').textContent = '☁️ Guardado en Telegram Cloud';
-          }
+    // Comprimir imagen del capture de Binance para guardar ligero en Firestore
+    window.handleImageSelect = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById("fileLabel").innerText = file.name;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 650;
+          const scale = MAX_WIDTH / img.width;
+          canvas.width = MAX_WIDTH;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          selectedCompressedBase64 = canvas.toDataURL("image/jpeg", 0.65);
+
+          const preview = document.getElementById("previewImg");
+          preview.src = selectedCompressedBase64;
+          preview.classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.fillSuggestedQuota = () => {
+      document.getElementById("amountInput").value = currentDailyQuota.toFixed(2);
+    };
+
+    window.requestSaveDeposit = () => {
+      const val = parseFloat(document.getElementById("amountInput").value);
+      if (isNaN(val) || val <= 0) return alert("Ingresa un monto válido mayor a 0");
+      openPinModal("confirm_save", "Confirmar Aporte", `Ingresa tu PIN para guardar $${val.toFixed(2)}`);
+    };
+
+    async function executeSaveDeposit() {
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.innerText = "Guardando en Firebase...";
+
+      const amount = parseFloat(document.getElementById("amountInput").value);
+      const note = document.getElementById("noteInput").value.trim() || "Aporte Binance";
+      const now = new Date();
+
+      try {
+        await addDoc(collection(db, "deposits"), {
+          amount,
+          note,
+          receipt: selectedCompressedBase64 || "",
+          createdAt: now.toISOString()
         });
+
+        // Enviar comprobante directo al chat de Telegram si está abierto ahí
+        const chatId = tg?.initDataUnsafe?.user?.id;
+        if (chatId) {
+          sendTelegramReceipt(chatId, amount, note, selectedCompressedBase64);
+        }
+
+        document.getElementById("amountInput").value = "";
+        document.getElementById("noteInput").value = "";
+        document.getElementById("fileLabel").innerText = "Subir captura de pantalla de Binance";
+        document.getElementById("previewImg").classList.add("hidden");
+        selectedCompressedBase64 = "";
+
+        await loadData();
+      } catch (e) {
+        alert("Error al guardar: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Guardar Aporte con PIN";
       }
     }
 
-    function triggerHaptic(type = 'light') {
-      if (tg && tg.HapticFeedback) {
-        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
-        else tg.HapticFeedback.impactOccurred(type);
-      }
+    async function sendTelegramReceipt(chatId, amount, note, base64Img) {
+      try {
+        if (base64Img) {
+          const res = await fetch(base64Img);
+          const blob = await res.blob();
+          const formData = new FormData();
+          formData.append("chat_id", chatId);
+          formData.append("photo", blob, "binance_capture.jpg");
+          formData.append("caption", `✅ *Aporte Registrado*\n💵 Monto: *$${amount.toFixed(2)}*\n📝 Nota: ${note}`);
+          formData.append("parse_mode", "Markdown");
+          await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: "POST", body: formData });
+        } else {
+          await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: `✅ *Aporte Registrado*\n💵 Monto: *$${amount.toFixed(2)}*\n📝 Nota: ${note}`,
+              parse_mode: "Markdown"
+            })
+          });
+        }
+      } catch (e) { console.log("Telegram notify skip", e); }
     }
 
-    function getDaysRemaining() {
-      const now = new Date();
-      const diffMs = TARGET_DATE - now;
-      return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+    window.requestDelete = (id) => {
+      pendingDeleteId = id;
+      openPinModal("confirm_delete", "Eliminar Registro", "Confirma con tu PIN para borrar este aporte");
+    };
+
+    async function executeDeleteDeposit() {
+      if (!pendingDeleteId) return;
+      await deleteDoc(doc(db, "deposits", pendingDeleteId));
+      pendingDeleteId = null;
+      await loadData();
     }
 
-    function formatMoney(num) {
-      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
+    window.viewReceipt = (src) => {
+      document.getElementById("modalFullImg").src = src;
+      document.getElementById("imgModal").classList.remove("hidden");
+      document.getElementById("imgModal").classList.add("flex");
+    };
 
-    function addDeposit(amount, note = 'Aporte guardado') {
-      if (!amount || isNaN(amount) || amount <= 0) return;
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
-      deposits.unshift({
-        id: Date.now(),
-        amount: parseFloat(amount),
-        note,
-        date: dateStr
-      });
-      triggerHaptic('success');
-      saveState();
-      render();
-    }
+    // Cargar historial y recalcular cuotas en tiempo real
+    async function loadData() {
+      const q = query(collection(db, "deposits"), orderBy("createdAt", "desc"));
+      const snapshot = await getDocs(q);
 
-    function handleCustomAdd() {
-      const input = document.getElementById('customAmount');
-      const val = parseFloat(input.value);
-      if (val > 0) {
-        addDeposit(val, 'Aporte manual');
-        input.value = '';
-      }
-    }
+      let totalSaved = 0;
+      const listEl = document.getElementById("historyList");
+      listEl.innerHTML = "";
 
-    function deleteDeposit(id) {
-      deposits = deposits.filter(d => d.id !== id);
-      triggerHaptic('medium');
-      saveState();
-      render();
-    }
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        totalSaved += Number(data.amount || 0);
+        const dateStr = new Date(data.createdAt).toLocaleDateString("es-VE", { day: "2-digit", month: "short", year: "numeric" });
 
-    function updateSimulator() {
-      const daily = parseFloat(document.getElementById('simDailySlider').value);
-      document.getElementById('simDailyLabel').textContent = formatMoney(daily) + ' / día';
-      const totalSaved = deposits.reduce((acc, item) => acc + item.amount, 0);
-      const days = getDaysRemaining();
-      const projected = totalSaved + (daily * days);
-      const diff = projected - GOAL;
-      const status = diff >= 0
-        ? `(+${formatMoney(diff)} extra)`
-        : `(te faltarían ${formatMoney(Math.abs(diff))})`;
-      document.getElementById('simOutput').textContent =
-        `Llegarás a enero 2030 con ${formatMoney(projected)} ${status}`;
-    }
-
-    function render() {
-      const totalSaved = deposits.reduce((acc, item) => acc + item.amount, 0);
-      const remaining = Math.max(0, GOAL - totalSaved);
-      const pct = Math.min(100, (totalSaved / GOAL) * 100);
-      const days = getDaysRemaining();
-      const weeks = Math.max(1, days / 7);
-      const months = Math.max(1, days / 30.4375);
-
-      document.getElementById('daysLeftText').textContent = `Faltan ${days.toLocaleString('en-US')} días para el 1 de enero de 2030`;
-      document.getElementById('totalSaved').textContent = formatMoney(totalSaved);
-      document.getElementById('progressBar').style.width = pct + '%';
-      document.getElementById('percentText').textContent = pct.toFixed(1) + '%';
-      document.getElementById('remainingText').textContent = formatMoney(remaining);
-
-      document.getElementById('dailyNeed').textContent = formatMoney(remaining / days);
-      document.getElementById('weeklyNeed').textContent = formatMoney(remaining / weeks);
-      document.getElementById('monthlyNeed').textContent = formatMoney(remaining / months);
-
-      document.getElementById('countLabel').textContent = `${deposits.length} registro${deposits.length === 1 ? '' : 's'}`;
-
-      const listEl = document.getElementById('historyList');
-      if (deposits.length === 0) {
-        listEl.innerHTML = '<div class="empty-msg">Aún no hay registros. ¡Empieza hoy!</div>';
-      } else {
-        listEl.innerHTML = deposits.map(d => `
-          <div class="history-item">
-            <div class="info">
-              <span>${d.note}</span>
-              <span class="date">${d.date}</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span class="amt">+${formatMoney(d.amount)}</span>
-              <button class="btn-del" onclick="deleteDeposit(${d.id})" title="Eliminar">✕</button>
+        const item = document.createElement("div");
+        item.className = "bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between";
+        item.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${data.receipt
+              ? `<img src="${data.receipt}" onclick="viewReceipt('${data.receipt}')" class="w-11 h-11 object-cover rounded-lg border border-emerald-500/40 cursor-pointer" />`
+              : `<div class="w-11 h-11 rounded-lg bg-slate-800 flex items-center justify-center text-slate-500 text-xs">Sin foto</div>`
+            }
+            <div>
+              <div class="text-sm font-bold text-emerald-400">+$${Number(data.amount).toFixed(2)}</div>
+              <div class="text-[11px] text-slate-300">${data.note}</div>
+              <div class="text-[10px] text-slate-500">${dateStr}</div>
             </div>
           </div>
-        `).join('');
+          <button onclick="requestDelete('${docSnap.id}')" class="text-xs text-rose-400 px-2 py-1 rounded bg-rose-500/10">Borrar</button>
+        `;
+        listEl.appendChild(item);
+      });
+
+      if (snapshot.empty) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Aún no hay aportes registrados. ¡Empieza hoy!</p>`;
       }
 
-      updateSimulator();
+      // Cálculo de días y recálculo automático
+      const now = new Date();
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const totalDays = Math.max(1, Math.ceil((TARGET_DATE - START_DATE) / msPerDay));
+      const daysLeft = Math.max(1, Math.ceil((TARGET_DATE - now) / msPerDay));
+      const daysElapsed = Math.max(0, totalDays - daysLeft);
+
+      const remaining = Math.max(0, GOAL_AMOUNT - totalSaved);
+      currentDailyQuota = remaining / daysLeft;
+      const weeklyQuota = currentDailyQuota * 7;
+      const monthlyQuota = currentDailyQuota * 30;
+      const pct = Math.min(100, (totalSaved / GOAL_AMOUNT) * 100);
+
+      // Comparación contra plan ideal sin atrasos
+      const baseDaily = GOAL_AMOUNT / totalDays;
+      const expectedByNow = baseDaily * daysElapsed;
+      const diff = totalSaved - expectedByNow;
+
+      document.getElementById("daysLeftText").innerText = daysLeft;
+      document.getElementById("totalSaved").innerText = totalSaved.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("remainingAmount").innerText = remaining.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("progressPct").innerText = `${pct.toFixed(2)}% completado`;
+
+      document.getElementById("dailyQuota").innerText = currentDailyQuota.toFixed(2);
+      document.getElementById("weeklyQuota").innerText = weeklyQuota.toFixed(2);
+      document.getElementById("monthlyQuota").innerText = monthlyQuota.toFixed(2);
+
+      const statusBanner = document.getElementById("statusBanner");
+      const statusText = document.getElementById("statusText");
+      const statusDiff = document.getElementById("statusDiff");
+
+      if (diff >= 0) {
+        statusBanner.className = "card p-3.5 text-xs flex items-center justify-between border-l-4 border-emerald-500";
+        statusText.innerText = "Vas por encima de la meta (cuota rebajada):";
+        statusDiff.className = "font-bold text-emerald-400";
+        statusDiff.innerText = `+$${diff.toFixed(2)}`;
+      } else {
+        statusBanner.className = "card p-3.5 text-xs flex items-center justify-between border-l-4 border-amber-500";
+        statusText.innerText = "Déficit repartido en los días restantes:";
+        statusDiff.className = "font-bold text-amber-400";
+        statusDiff.innerText = `-$${Math.abs(diff).toFixed(2)}`;
+      }
     }
 
-    loadData();
+    init();
   </script>
 </body>
 </html>
