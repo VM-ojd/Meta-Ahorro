@@ -9,7 +9,7 @@
   <style>
     body { background-color: #0b1120; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     .card { background: #131c31; border: 1px solid #1e293b; border-radius: 18px; }
-    .pin-btn { background: #1e293b; border-radius: 50%; width: 64px; height: 64px; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .pin-btn { background: #1e293b; border-radius: 50%; width: 64px; height: 64px; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: 0.15s; cursor: pointer; }
     .pin-btn:active { background: #10b981; color: #0b1120; transform: scale(0.95); }
   </style>
 </head>
@@ -19,8 +19,8 @@
   <div id="pinModal" class="fixed inset-0 z-50 bg-[#0b1120] flex flex-col items-center justify-center p-6">
     <div class="text-center mb-6">
       <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3 text-2xl">🔒</div>
-      <h2 id="pinTitle" class="text-xl font-bold">Ingresa tu PIN</h2>
-      <p id="pinSubtitle" class="text-xs text-slate-400 mt-1">Protección de seguridad de 4 dígitos</p>
+      <h2 id="pinTitle" class="text-xl font-bold">Crea tu PIN de 4 dígitos</h2>
+      <p id="pinSubtitle" class="text-xs text-slate-400 mt-1">Marca 4 números para registrar tu clave por primera vez</p>
     </div>
     <div class="flex gap-3 mb-8" id="pinDots">
       <span class="w-4 h-4 rounded-full bg-slate-700"></span>
@@ -29,20 +29,21 @@
       <span class="w-4 h-4 rounded-full bg-slate-700"></span>
     </div>
     <div class="grid grid-cols-3 gap-4 max-w-[240px]">
-      <button class="pin-btn" onclick="pressPin('1')">1</button>
-      <button class="pin-btn" onclick="pressPin('2')">2</button>
-      <button class="pin-btn" onclick="pressPin('3')">3</button>
-      <button class="pin-btn" onclick="pressPin('4')">4</button>
-      <button class="pin-btn" onclick="pressPin('5')">5</button>
-      <button class="pin-btn" onclick="pressPin('6')">6</button>
-      <button class="pin-btn" onclick="pressPin('7')">7</button>
-      <button class="pin-btn" onclick="pressPin('8')">8</button>
-      <button class="pin-btn" onclick="pressPin('9')">9</button>
-      <button id="pinCancelBtn" class="pin-btn text-sm text-slate-400 hidden" onclick="cancelPinAction()">✕</button>
+      <button type="button" class="pin-btn" onclick="pressPin('1')">1</button>
+      <button type="button" class="pin-btn" onclick="pressPin('2')">2</button>
+      <button type="button" class="pin-btn" onclick="pressPin('3')">3</button>
+      <button type="button" class="pin-btn" onclick="pressPin('4')">4</button>
+      <button type="button" class="pin-btn" onclick="pressPin('5')">5</button>
+      <button type="button" class="pin-btn" onclick="pressPin('6')">6</button>
+      <button type="button" class="pin-btn" onclick="pressPin('7')">7</button>
+      <button type="button" class="pin-btn" onclick="pressPin('8')">8</button>
+      <button type="button" class="pin-btn" onclick="pressPin('9')">9</button>
+      <button type="button" id="pinCancelBtn" class="pin-btn text-sm text-slate-400 hidden" onclick="cancelPinAction()">✕</button>
       <div id="pinSpacer"></div>
-      <button class="pin-btn" onclick="pressPin('0')">0</button>
-      <button class="pin-btn text-base text-rose-400" onclick="delPin()">⌫</button>
+      <button type="button" class="pin-btn" onclick="pressPin('0')">0</button>
+      <button type="button" class="pin-btn text-base text-rose-400" onclick="delPin()">⌫</button>
     </div>
+    <p id="pinErrorMsg" class="text-xs text-rose-400 mt-5 text-center max-w-xs"></p>
   </div>
 
   <!-- CONTENIDO PRINCIPAL -->
@@ -55,6 +56,11 @@
         <p class="text-xs text-slate-400">Objetivo: 1 de Enero de 2030 • <span id="daysLeftText">...</span> días</p>
       </div>
       <button onclick="lockApp()" class="text-xs bg-slate-800 px-3 py-1.5 rounded-full text-slate-300 border border-slate-700">🔒 Bloquear</button>
+    </div>
+
+    <!-- Alerta de Firebase si falta crear Firestore -->
+    <div id="dbWarning" class="hidden bg-rose-500/15 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-200">
+      ⚠️ <b>Falta activar Firestore en Firebase:</b> Entra a tu proyecto <b>Meta-Ahorro</b> en Firebase → <i>Bases de datos y almacenamiento → Cloud Firestore → Crear base de datos → Comenzar en modo de prueba</i>.
     </div>
 
     <!-- Tarjeta Principal de Saldo y Progreso -->
@@ -100,7 +106,7 @@
 
     <!-- Estado respecto al plan ideal -->
     <div id="statusBanner" class="card p-3.5 text-xs flex items-center justify-between border-l-4 border-emerald-500">
-      <span id="statusText" class="text-slate-300">Cargando estado de ahorro...</span>
+      <span id="statusText" class="text-slate-300">Calculando estado de ahorro...</span>
       <span id="statusDiff" class="font-bold text-emerald-400">$0.00</span>
     </div>
 
@@ -180,12 +186,19 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let savedPin = null;
+    let savedPin = localStorage.getItem("meta_ahorro_pin") || null;
     let currentPinInput = "";
-    let pinMode = "unlock";
+    let pinMode = savedPin ? "unlock" : "create";
     let pendingDeleteId = null;
     let selectedCompressedBase64 = "";
     let currentDailyQuota = 7.19;
+
+    // Configurar pantalla inicial de PIN al instante sin esperar red
+    if (savedPin) {
+      openPinModal("unlock", "Ingresa tu PIN", "Desbloquea tu control de ahorro");
+    } else {
+      openPinModal("create", "Crea tu PIN de 4 dígitos", "Marca 4 números para registrar tu clave por primera vez");
+    }
 
     async function init() {
       try {
@@ -193,20 +206,22 @@
         const configSnap = await getDoc(configRef);
         if (configSnap.exists() && configSnap.data().pin) {
           savedPin = configSnap.data().pin;
-          openPinModal("unlock", "Ingresa tu PIN", "Desbloquea tu control de ahorro");
-        } else {
-          openPinModal("create", "Crea tu PIN de 4 dígitos", "Se pedirá al entrar y al registrar movimientos");
+          localStorage.setItem("meta_ahorro_pin", savedPin);
+          if (pinMode === "create") {
+            openPinModal("unlock", "Ingresa tu PIN", "Desbloquea tu control de ahorro");
+          }
         }
         await loadData();
       } catch (err) {
         console.error(err);
-        alert("Verifica que Cloud Firestore esté creado en modo de prueba en Firebase.");
+        document.getElementById("dbWarning").classList.remove("hidden");
       }
     }
 
     window.openPinModal = (mode, title, subtitle) => {
       pinMode = mode;
       currentPinInput = "";
+      document.getElementById("pinErrorMsg").innerText = "";
       document.getElementById("pinTitle").innerText = title;
       document.getElementById("pinSubtitle").innerText = subtitle;
       const cancelBtn = document.getElementById("pinCancelBtn");
@@ -239,14 +254,18 @@
       if (currentPinInput.length === 4) {
         if (pinMode === "create") {
           savedPin = currentPinInput;
-          await setDoc(doc(db, "settings", "security"), { pin: savedPin });
+          localStorage.setItem("meta_ahorro_pin", savedPin);
           document.getElementById("pinModal").classList.add("hidden");
+          // Guardar también en Firestore en segundo plano
+          setDoc(doc(db, "settings", "security"), { pin: savedPin }).catch(() => {
+            document.getElementById("dbWarning").classList.remove("hidden");
+          });
         } else if (currentPinInput === savedPin) {
           document.getElementById("pinModal").classList.add("hidden");
           if (pinMode === "confirm_save") await executeSaveDeposit();
           if (pinMode === "confirm_delete") await executeDeleteDeposit();
         } else {
-          alert("PIN incorrecto");
+          document.getElementById("pinErrorMsg").innerText = "PIN incorrecto. Intenta de nuevo.";
           currentPinInput = "";
           updatePinDots();
         }
@@ -307,7 +326,7 @@
     async function executeSaveDeposit() {
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
-      btn.innerText = "Guardando en Firebase...";
+      btn.innerText = "Guardando...";
 
       const amount = parseFloat(document.getElementById("amountInput").value);
       const note = document.getElementById("noteInput").value.trim() || "Aporte Binance";
@@ -334,7 +353,8 @@
 
         await loadData();
       } catch (e) {
-        alert("Error al guardar: " + e.message);
+        document.getElementById("dbWarning").classList.remove("hidden");
+        alert("No se pudo guardar en Firebase. Activa Cloud Firestore en modo de prueba en tu proyecto Meta-Ahorro.");
       } finally {
         btn.disabled = false;
         btn.innerText = "Guardar Aporte con PIN";
