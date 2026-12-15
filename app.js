@@ -11,7 +11,7 @@ import {
   orderBy
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-import { db, BOT_TOKEN, GOAL_AMOUNT, START_DATE, TARGET_DATE } from "./firebase-config.js";
+import { db, BOT_TOKEN, GOAL_AMOUNT, START_DATE, TARGET_DATE } from "./firebase-config.js?v=5";
 
 const tg = window.Telegram?.WebApp;
 if (tg) {
@@ -19,7 +19,6 @@ if (tg) {
   tg.expand();
 }
 
-// Estado global
 let savedPin = localStorage.getItem("meta_ahorro_pin") || "";
 let currentPinInput = "";
 let pinMode = savedPin ? "unlock" : "create";
@@ -118,7 +117,7 @@ document.getElementById("resetPinBtn").addEventListener("click", () => {
 });
 
 // ==========================================
-// 2. CALCULADORA RÁPIDA BS -> USDT (AUTOMÁTICA)
+// 2. CALCULADORA RÁPIDA BS -> USDT
 // ==========================================
 let liveRates = {
   paralelo: parseFloat(localStorage.getItem("meta_ahorro_rate_paralelo")) || 0,
@@ -150,13 +149,13 @@ async function fetchLiveRates() {
     }
 
     if (statusEl) {
-      statusEl.innerText = `Auto: Paralelo ${liveRates.paralelo.toFixed(2)} Bs • BCV ${liveRates.oficial.toFixed(2)} Bs`;
+      statusEl.innerText = `USDT: ${liveRates.paralelo.toFixed(2)} • BCV: ${liveRates.oficial.toFixed(2)}`;
     }
     updateCalc();
   } catch (e) {
     const fallback = localStorage.getItem("meta_ahorro_last_rate") || "";
     if (fallback) document.getElementById("rateInput").value = fallback;
-    if (statusEl) statusEl.innerText = "Sin red (usando última tasa guardada)";
+    if (statusEl) statusEl.innerText = "Tasa guardada (toca para editar)";
     updateCalc();
   }
 }
@@ -360,7 +359,94 @@ async function sendTelegramReceipt(chatId, amount, note, base64Img, type) {
 }
 
 // ==========================================
-// 4. HISTORIAL, RACHA, EXCEL TELEGRAM Y RECÁLCULO
+// 4. EXPORTAR EXCEL NATIVO (SIN LIBRERÍAS EXTERNAS)
+// ==========================================
+document.getElementById("exportExcelBtn").addEventListener("click", async () => {
+  if (!cachedRecords.length) return alert("Aún no hay registros para exportar.");
+
+  const btn = document.getElementById("exportExcelBtn");
+  const originalText = btn.innerText;
+  btn.disabled = true;
+  btn.innerText = "⏳...";
+
+  try {
+    let totalUsd = 0;
+    const rowsHtml = cachedRecords.map((r) => {
+      const amt = Number(r.amount || 0);
+      totalUsd += amt;
+      const fecha = new Date(r.createdAt).toLocaleString("es-VE");
+      const tipo = r.type === "earn" ? "Binance Earn" : "Aporte Propio";
+      const capture = r.receipt ? "Si" : "No";
+      return `<tr><td>${fecha}</td><td>${tipo}</td><td>${amt.toFixed(2)}</td><td>${r.note}</td><td>${capture}</td></tr>`;
+    }).join("");
+
+    const excelHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1">
+          <thead>
+            <tr style="background-color:#10b981;color:#ffffff;font-weight:bold;">
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Monto (USD)</th>
+              <th>Nota</th>
+              <th>Tiene Capture</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr style="font-weight:bold;background-color:#e2e8f0;">
+              <td colspan="2">TOTAL ACUMULADO</td>
+              <td>${totalUsd.toFixed(2)}</td>
+              <td colspan="2">Meta: $8,000.00 (Enero 2030)</td>
+            </tr>
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const fileName = `Respaldo_Meta_Ahorro_${new Date().toISOString().slice(0, 10)}.xls`;
+    const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const chatId = tg?.initDataUnsafe?.user?.id;
+
+    if (chatId) {
+      const formData = new FormData();
+      formData.append("chat_id", chatId);
+      formData.append("document", blob, fileName);
+      formData.append("caption", `📊 *Respaldo Excel Actualizado*\n💵 Total: *$${totalUsd.toFixed(2)}*\n📋 Registros: ${cachedRecords.length}`);
+      formData.append("parse_mode", "Markdown");
+
+      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
+        method: "POST",
+        body: formData
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        alert("✅ ¡Listo! Te envié el archivo Excel directo a tu chat con el bot.");
+      } else {
+        throw new Error(data.description || "No se pudo enviar a Telegram");
+      }
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  } catch (e) {
+    alert("Error al exportar Excel: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = originalText;
+  }
+});
+
+// ==========================================
+// 5. HISTORIAL, RACHA Y RECÁLCULO
 // ==========================================
 window.viewReceipt = (src) => {
   document.getElementById("modalFullImg").src = src;
@@ -393,64 +479,6 @@ window.requestDelete = (id) => {
     await loadData();
   });
 };
-
-document.getElementById("exportExcelBtn").addEventListener("click", async () => {
-  if (!cachedRecords.length) return alert("Aún no hay registros para exportar.");
-
-  const btn = document.getElementById("exportExcelBtn");
-  const originalText = btn.innerText;
-  btn.disabled = true;
-  btn.innerText = "⏳...";
-
-  try {
-    const rows = cachedRecords.map((r) => ({
-      Fecha: new Date(r.createdAt).toLocaleString("es-VE"),
-      Tipo: r.type === "earn" ? "Binance Earn (Interés)" : "Aporte Propio",
-      "Monto (USD)": Number(r.amount),
-      Nota: r.note,
-      "Tiene Capture": r.receipt ? "Sí" : "No"
-    }));
-
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Meta_8000_2030");
-
-    const fileName = `Respaldo_Meta_Ahorro_${new Date().toISOString().slice(0, 10)}.xlsx`;
-    const chatId = tg?.initDataUnsafe?.user?.id;
-
-    if (chatId) {
-      const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-      const blob = new Blob([wbout], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      });
-
-      const formData = new FormData();
-      formData.append("chat_id", chatId);
-      formData.append("document", blob, fileName);
-      formData.append("caption", `📊 *Respaldo Excel Actualizado*\n📋 Registros: ${cachedRecords.length}`);
-      formData.append("parse_mode", "Markdown");
-
-      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
-        method: "POST",
-        body: formData
-      });
-      const data = await res.json();
-
-      if (data.ok) {
-        alert("✅ ¡Listo! Te envié el archivo Excel directo a tu chat con el bot.");
-      } else {
-        throw new Error(data.description || "Error enviando a Telegram");
-      }
-    } else {
-      XLSX.writeFile(wb, fileName);
-    }
-  } catch (e) {
-    alert("Error al exportar Excel: " + e.message);
-  } finally {
-    btn.disabled = false;
-    btn.innerText = originalText;
-  }
-});
 
 function calculateStreak(records) {
   if (!records.length) return 0;
